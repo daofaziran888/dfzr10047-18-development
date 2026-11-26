@@ -20,6 +20,8 @@ from app.services.result_deliver import ResultDeliverService
 from app.services.parse_watermark import ParseWatermarkService
 from app.services.reparse_task import ReparseTaskService
 from app.services.dup_fingerprint import DupFingerprintService
+from app.services.deliver_eligibility import DeliverEligibilityService
+from app.services.delivery_claim import DeliveryClaimService
 from app.services.sample_review import SampleReviewService
 from app.services.parse_metric import ParseMetricService
 from app.services.tmpl_diff import TmplDiffService
@@ -44,6 +46,8 @@ SERVICES: dict[str, BaseModuleService] = {
     "parse_watermark": ParseWatermarkService(),
     "reparse_task": ReparseTaskService(),
     "dup_fingerprint": DupFingerprintService(),
+    "deliver_eligibility": DeliverEligibilityService(),
+    "delivery_claim": DeliveryClaimService(),
     "sample_review": SampleReviewService(),
     "parse_metric": ParseMetricService(),
     "tmpl_diff": TmplDiffService(),

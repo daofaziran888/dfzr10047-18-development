@@ -28,6 +28,10 @@
       </span>
     </p>
 
+    <DeliverableBatchesPanel v-if="meta.key === 'dup_fingerprint'" />
+
+    <ReceiptConsumerPanel v-if="meta.key === 'result_deliver'" />
+
     <form class="filter-bar" @submit.prevent="reload">
       <label v-for="field in filterFields" :key="field" class="filter-item">
         <span>{{ field }}</span>
@@ -104,6 +108,8 @@ import {
   runAction as applyAction,
 } from '@/api/backend-service'
 import type { EntryRow } from '@/data/types'
+import DeliverableBatchesPanel from '@/views/DeliverableBatchesPanel.vue'
+import ReceiptConsumerPanel from '@/views/ReceiptConsumerPanel.vue'
 
 const props = defineProps<{ moduleKey: string }>()
 const meta = moduleMeta(props.moduleKey)

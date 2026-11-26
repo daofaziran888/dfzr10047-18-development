@@ -68,10 +68,34 @@ npm run dev
 | 解析水位 | `parse_watermark` | 水位读数 | 水位编号、来源渠道、已解析至位点 |
 | 重解析任务 | `reparse_task` | 重解析单 | 重解析编号、关联批次、重解析原因 |
 | 重复指纹 | `dup_fingerprint` | 指纹记录 | 指纹编号、关联批次、内容指纹 |
+| 送达资格回执 | `deliver_eligibility` | 送达资格回执 | 回执编号、关联批次、碰撞类型 |
+| 送达领取单 | `delivery_claim` | 领取单 | 领取单编号、关联批次、写入申请状态 |
 | 抽样复核 | `sample_review` | 复核样本 | 样本编号、关联批次、抽样比例 |
 | 解析指标 | `parse_metric` | 指标读数 | 指标读数编号、统计窗口、来源渠道 |
 | 模板差异 | `tmpl_diff` | 差异条目 | 差异编号、旧模板版本、新模板版本 |
 | 投递审计 | `intake_audit` | 审计条目 | 审计编号、关联对象、操作类型 |
+
+## 送达决策链路
+
+重复指纹页的“可送达批次清单”是按碰撞类型筛选的派发入口，`GET /api/delivery/eligible-batches?collision_type=结构相似|内容已收|无碰撞`：
+
+- **结构相似**：只有结构指纹碰撞、内容不同，只列疑似，可由值班员领办后提交派发。
+- **内容已收**：迟到内容指纹与目标原有收件相同，资格回执判“不可派发”，阻断重复送达。
+- **无碰撞**：可直接派发。
+
+相关接口：
+
+| 接口 | 说明 |
+| --- | --- |
+| `POST /api/delivery/receipts` | 出具/复用送达资格回执 |
+| `POST /api/delivery/fingerprints/{no}/late` | 登记迟到内容指纹（只追加证据，不改写原判定） |
+| `POST /api/delivery/claims` | 领办并开出领取单，同时开始与目标原有收件对账 |
+| `POST /api/delivery/claims/{no}/submit` | 提交派发：内容核验 → 只发起一次写入申请，断线可续提 |
+| `POST /api/delivery/claims/{no}/timeout` | 登记内容核验/写入申请相互超时 |
+| `POST /api/delivery/claims/{no}/retry-check` | 重试核对：出件前被拦 vs 目标拒绝已发起的申请 |
+| `POST /api/delivery/claims/{no}/target-response` | 目标接受（回写指纹收件目标）/ 拒绝（保留一次写入事实） |
+| `GET /api/delivery/claims/{no}/detail` | 接手详情：分开“已发起的写入”与“从未发起”，定位原派发与证据 |
+| `GET /api/delivery/decisions` | 结果投递消费可送达清单与内容回执，输出实际交付与被阻断指纹依据 |
 
 ## 约定
 
